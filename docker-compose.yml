@@ -1,0 +1,30 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=production
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET (>= 32 chars) in .env}
+      - OWNER_EMAIL=${OWNER_EMAIL:-owner@poeclaw.local}
+      - OWNER_PASSWORD=${OWNER_PASSWORD:?Set explicit OWNER_PASSWORD (>= 12 chars) in .env}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8080,http://localhost:5174}
+      - SQLITE_PATH=/app/database/data/poe_claw_world.db
+      - TRUST_PROXY_HOPS=1
+    volumes:
+      - db_data:/app/database/data
+
+  game:
+    build:
+      context: .
+      dockerfile: apps/game/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+
+volumes:
+  db_data:

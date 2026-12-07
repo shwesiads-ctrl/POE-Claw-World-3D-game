@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.db
+*.db-wal
+*.db-shm
+database/data/
+*.zip
+__pycache__/
+.vite/
+coverage/
+.cache/

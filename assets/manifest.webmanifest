@@ -1,0 +1,16 @@
+{
+  "name": "POE Claw World 3D",
+  "short_name": "POE Claw 3D",
+  "description": "Realistic 3D Arcade Claw Machine Simulator",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14111b",
+  "theme_color": "#e85c98",
+  "icons": [
+    {
+      "src": "/textures/mascot_face_albedo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

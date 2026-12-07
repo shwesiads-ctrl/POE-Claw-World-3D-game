@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+.git
+.cache
+.env*
+database/data
+docs/screenshots
+**/__pycache__
+.fix-*.py

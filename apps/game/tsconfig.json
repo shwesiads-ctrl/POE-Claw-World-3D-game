@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@poe/shared": ["../../packages/shared/src/index.ts"],
+      "@poe/physics": ["../../packages/physics/src/index.ts"],
+      "@poe/game-engine": ["../../packages/game-engine/src/index.ts"],
+      "@poe/multiplayer": ["../../packages/multiplayer/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

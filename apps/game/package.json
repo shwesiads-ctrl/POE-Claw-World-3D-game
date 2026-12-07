@@ -1,0 +1,11 @@
+{
+  "name": "@poe/game",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 8080",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port 4173"
+  }
+}

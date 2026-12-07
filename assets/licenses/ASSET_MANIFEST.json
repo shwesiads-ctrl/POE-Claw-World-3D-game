@@ -1,0 +1,239 @@
+{
+  "project": "POE Claw World 3D",
+  "version": "0.6.0",
+  "license": "CC0-1.0 / Original Procedural & Synthesized Game Assets",
+  "machine_models": [
+    "models/machines/machine-body.glb",
+    "models/machines/glass-cabinet.glb",
+    "models/machines/prize-door.glb",
+    "models/claws/rail-system.glb",
+    "models/claws/motor-carriage.glb",
+    "models/claws/claw-assembly.glb",
+    "models/controllers/joystick.glb",
+    "models/controllers/grab-button.glb",
+    "models/controllers/coin-acceptor.glb",
+    "environment/arcade-environment.glb"
+  ],
+  "toys": [
+    {
+      "id": "teddy_bear",
+      "name": "Honey Teddy Bear",
+      "model": "models/toys/teddy_bear.glb",
+      "rarity": "common",
+      "mass_kg": 0.18,
+      "friction": 0.78,
+      "softness": 0.65,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "rabbit",
+      "name": "Blossom Bunny",
+      "model": "models/toys/rabbit.glb",
+      "rarity": "common",
+      "mass_kg": 0.16,
+      "friction": 0.74,
+      "softness": 0.72,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "panda",
+      "name": "Bamboo Panda",
+      "model": "models/toys/panda.glb",
+      "rarity": "uncommon",
+      "mass_kg": 0.21,
+      "friction": 0.76,
+      "softness": 0.62,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "cat",
+      "name": "Mochi Kitty",
+      "model": "models/toys/cat.glb",
+      "rarity": "common",
+      "mass_kg": 0.15,
+      "friction": 0.72,
+      "softness": 0.68,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "dog",
+      "name": "Caramel Puppy",
+      "model": "models/toys/dog.glb",
+      "rarity": "common",
+      "mass_kg": 0.19,
+      "friction": 0.75,
+      "softness": 0.64,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "duck",
+      "name": "Sunny Duckling",
+      "model": "models/toys/duck.glb",
+      "rarity": "common",
+      "mass_kg": 0.14,
+      "friction": 0.7,
+      "softness": 0.7,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "penguin",
+      "name": "Frost Penguin",
+      "model": "models/toys/penguin.glb",
+      "rarity": "uncommon",
+      "mass_kg": 0.2,
+      "friction": 0.66,
+      "softness": 0.58,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "dinosaur",
+      "name": "Emerald Dino",
+      "model": "models/toys/dinosaur.glb",
+      "rarity": "rare",
+      "mass_kg": 0.24,
+      "friction": 0.8,
+      "softness": 0.55,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "elephant",
+      "name": "Sky Elephant",
+      "model": "models/toys/elephant.glb",
+      "rarity": "uncommon",
+      "mass_kg": 0.23,
+      "friction": 0.79,
+      "softness": 0.6,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "fox",
+      "name": "Autumn Fox",
+      "model": "models/toys/fox.glb",
+      "rarity": "uncommon",
+      "mass_kg": 0.17,
+      "friction": 0.74,
+      "softness": 0.65,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "lion",
+      "name": "Golden Lion Cub",
+      "model": "models/toys/lion.glb",
+      "rarity": "rare",
+      "mass_kg": 0.22,
+      "friction": 0.82,
+      "softness": 0.62,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "monkey",
+      "name": "Cocoa Monkey",
+      "model": "models/toys/monkey.glb",
+      "rarity": "common",
+      "mass_kg": 0.17,
+      "friction": 0.77,
+      "softness": 0.66,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "koala",
+      "name": "Eucalyptus Koala",
+      "model": "models/toys/koala.glb",
+      "rarity": "uncommon",
+      "mass_kg": 0.19,
+      "friction": 0.81,
+      "softness": 0.68,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "turtle",
+      "name": "Coral Sea Turtle",
+      "model": "models/toys/turtle.glb",
+      "rarity": "rare",
+      "mass_kg": 0.26,
+      "friction": 0.73,
+      "softness": 0.5,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "unicorn",
+      "name": "Starlight Unicorn",
+      "model": "models/toys/unicorn.glb",
+      "rarity": "epic",
+      "mass_kg": 0.2,
+      "friction": 0.75,
+      "softness": 0.7,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "frog",
+      "name": "Ribbit Frog",
+      "model": "models/toys/frog.glb",
+      "rarity": "common",
+      "mass_kg": 0.16,
+      "friction": 0.74,
+      "softness": 0.68,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "sheep",
+      "name": "Cloud Lamb",
+      "model": "models/toys/sheep.glb",
+      "rarity": "uncommon",
+      "mass_kg": 0.18,
+      "friction": 0.85,
+      "softness": 0.76,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "tiger",
+      "name": "Amber Tiger Cub",
+      "model": "models/toys/tiger.glb",
+      "rarity": "rare",
+      "mass_kg": 0.22,
+      "friction": 0.79,
+      "softness": 0.6,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "hamster",
+      "name": "Mochi Hamster",
+      "model": "models/toys/hamster.glb",
+      "rarity": "common",
+      "mass_kg": 0.14,
+      "friction": 0.76,
+      "softness": 0.74,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "dragon",
+      "name": "Nebula Dragon",
+      "model": "models/toys/dragon.glb",
+      "rarity": "legendary",
+      "mass_kg": 0.25,
+      "friction": 0.8,
+      "softness": 0.56,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "alpaca",
+      "name": "Fluffy Alpaca",
+      "model": "models/toys/alpaca.glb",
+      "rarity": "epic",
+      "mass_kg": 0.2,
+      "friction": 0.84,
+      "softness": 0.75,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    },
+    {
+      "id": "shiba",
+      "name": "Shiba Inu",
+      "model": "models/toys/shiba.glb",
+      "rarity": "rare",
+      "mass_kg": 0.18,
+      "friction": 0.76,
+      "softness": 0.64,
+      "license": "Original Procedural Asset (CC0-1.0)"
+    }
+  ]
+}

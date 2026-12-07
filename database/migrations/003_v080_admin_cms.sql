@@ -1,0 +1,42 @@
+-- v0.8.0 Owner & Admin CMS, 2FA, Session Revocation & Level Versioning
+ALTER TABLE users ADD COLUMN totp_secret VARCHAR(64);
+ALTER TABLE users ADD COLUMN totp_enabled INTEGER DEFAULT 0;
+ALTER TABLE users ADD COLUMN token_version INTEGER DEFAULT 1;
+ALTER TABLE users ADD COLUMN warnings INTEGER DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS admin_machines (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  variant_id VARCHAR(40) NOT NULL,
+  skin_id VARCHAR(32) NOT NULL,
+  coin_cost INTEGER NOT NULL DEFAULT 10,
+  time_limit_sec INTEGER NOT NULL DEFAULT 30,
+  attempt_limit INTEGER NOT NULL DEFAULT 3,
+  grip_force REAL NOT NULL DEFAULT 1.0,
+  speed REAL NOT NULL DEFAULT 0.44,
+  capacity INTEGER NOT NULL DEFAULT 18,
+  active INTEGER NOT NULL DEFAULT 1,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_toys (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  species_id VARCHAR(40) NOT NULL,
+  rarity VARCHAR(24) NOT NULL,
+  mass_kg REAL NOT NULL DEFAULT 0.18,
+  friction REAL NOT NULL DEFAULT 0.75,
+  coin_value INTEGER NOT NULL DEFAULT 20,
+  active INTEGER NOT NULL DEFAULT 1,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS admin_levels (
+  level_num INTEGER PRIMARY KEY,
+  world_id INTEGER NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'published',
+  version INTEGER NOT NULL DEFAULT 1,
+  config_json TEXT NOT NULL,
+  history_json TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
