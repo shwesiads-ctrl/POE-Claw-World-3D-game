@@ -109,17 +109,25 @@ export class ClawPhysicsEngine {
     timeLimitSec: 30,
   };
 
-  private static initialized = false;
+  private static initialization: Promise<void> | null = null;
+  private disposed = false;
 
   constructor(callbacks: PhysicsCallbacks = {}) {
     this.callbacks = callbacks;
   }
 
   async init(): Promise<void> {
-    if (!ClawPhysicsEngine.initialized) {
-      await RAPIER.init();
-      ClawPhysicsEngine.initialized = true;
+    // React StrictMode may mount two engines before WASM finishes loading.
+    // They must share one initialization, and an unmounted engine must never
+    // allocate native resources after its cleanup has already run.
+    if (!ClawPhysicsEngine.initialization) {
+      ClawPhysicsEngine.initialization = RAPIER.init().catch((error) => {
+        ClawPhysicsEngine.initialization = null;
+        throw error;
+      });
     }
+    await ClawPhysicsEngine.initialization;
+    if (this.disposed || this.world) return;
     this.world = new RAPIER.World({ x: 0.0, y: -9.81, z: 0.0 });
     this.eventQueue = new RAPIER.EventQueue(true);
     this.buildCabinetColliders();
@@ -647,7 +655,11 @@ export class ClawPhysicsEngine {
   }
 
   public dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
     this.eventQueue?.free();
     this.world?.free();
+    this.eventQueue = undefined!;
+    this.world = undefined!;
   }
 }

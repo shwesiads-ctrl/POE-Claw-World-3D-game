@@ -294,6 +294,7 @@ export const ArcadeViewport: React.FC = () => {
         );
       } catch (err) {
         if (!cancelled) {
+          setLoading(false);
           setLoadError(err instanceof Error ? err.message : 'Failed to initialize 3D engine');
         }
       }

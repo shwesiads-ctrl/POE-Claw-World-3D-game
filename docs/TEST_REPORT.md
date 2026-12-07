@@ -3,7 +3,7 @@
 ## Follow-up verification — 2026-12-07
 
 - Full workspace build: PASS. Initial Game JS is approximately 344 KB; deferred 3D/WASM chunk remains approximately 5 MB (size warning documented).
-- `npm test`: **9 files / 23 tests PASS**, including fresh server builds before tests. New regressions cover offline/online economy isolation, registration token revocation, active socket invalidation, suspended/deleted users, expiring reset tokens, guest collection/upgrade migration, 1v1 room authorization, attempt order, queue cancellation/disconnect, account save isolation, campaign targets, and deterministic seeded physics replay.
+- `npm test`: **10 files / 24 tests PASS**, including fresh server builds before tests. New regressions cover offline/online economy isolation, registration token revocation, active socket invalidation, suspended/deleted users, expiring reset tokens, guest collection/upgrade migration, 1v1 room authorization, attempt order, queue cancellation/disconnect, account save isolation, campaign targets, and deterministic seeded physics replay.
 - Single-player browser E2E: PASS (14 checks, no console errors).
 - Two-browser multiplayer E2E: PASS; expanded from startup smoke to all six attempts, authoritative match finish, and rematch startup.
 - Admin browser verification: PASS (all tabs, day/night, no console/HTTP errors).
@@ -34,3 +34,7 @@ The measurements below describe the original RC gate, before the follow-up fixes
 | `scripts/verify_v090.py` (Chrome + Edge + PWA + 5 viewports) | **PASS** | `chrome: PASS (errors=0)`, `msedge: PASS (errors=0)`, `swActivated: true`, `offlineWorks: true`, `horizontalOverflow: false` across `1920x1080`, `1366x768`, `768x1024`, `390x844`, `844x390` |
 | Mozilla Firefox / macOS Safari / Real Android & iOS | **NOT TESTED** | Browsers/devices unavailable in this headless Windows test host |
 | Physical Intel HD / UHD Integrated GPU Hardware | **NOT TESTED** | Only ANGLE SwiftShader CPU WebGL2 rasterizer present here |
+
+## Vite development startup regression
+
+`tests/e2e/dev-startup.py` runs against a live Vite server and checks StrictMode startup, reload and coin insertion. Physics now shares one in-flight WASM initialization promise and makes disposal idempotent; an instance cancelled during initialization cannot allocate native resources afterward. Production-only browser tests did not exercise this development lifecycle.

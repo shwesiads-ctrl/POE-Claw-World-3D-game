@@ -1,5 +1,10 @@
 # Changelog
 
+## Development startup fix — 2026-12-07
+- Fixed Rapier WASM `unreachable` during React StrictMode startup by sharing initialization, cancelling disposed instances and preventing double-free.
+- Added physics lifecycle and live Vite startup/reload regressions; 24 tests across 10 files pass.
+
+
 ## Follow-up fixes — 2026-12-07
 - Prevented cloud sync from minting online coins/XP/wins or ranks; kept offline campaign snapshots and full guest collection/upgrade migration.
 - Isolated guest/account local saves, restored cloud balances exactly, preserved signed-in identity across reload, disconnected sockets on sign-out, and refreshed server multiplayer statistics after matches.
