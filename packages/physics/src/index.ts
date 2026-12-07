@@ -435,6 +435,9 @@ export class ClawPhysicsEngine {
         this.stateTimer -= dt;
         this.evaluatePhysicalGrip(dt);
         if (this.stateTimer <= 0) {
+          // A servo below the supported grip range cannot keep the physical
+          // cage closed around a heavy toy after its grip constraint slips.
+          if (this.config.gripForce < 0.65 && this.gripContactStrength < 0.34) this.targetFingerAngle = 0.95;
           this.transition('LIFTING');
         }
         break;
@@ -465,9 +468,10 @@ export class ClawPhysicsEngine {
           this.velZ = 0;
           this.carriageX = CABINET_BOUNDS.homeX;
           this.carriageZ = CABINET_BOUNDS.homeZ;
+          this.grippedBody?.body.wakeUp();
           this.grippedBody = null;
-          this.targetFingerAngle = 0.38;
-          this.stateTimer = 1.05;
+          this.targetFingerAngle = 0.95;
+          this.stateTimer = 1.25;
           this.transition('RELEASING');
         }
         this.maintainGripConstraint(dt);
@@ -511,8 +515,11 @@ export class ClawPhysicsEngine {
     // Sync dual-segment kinematic finger colliders to real 3D claw position + hinge angle
     const clawPosX = this.carriageX + Math.sin(this.swingX) * (CABINET_BOUNDS.topY - this.clawY) * 0.28;
     const clawPosZ = this.carriageZ + Math.sin(this.swingZ) * (CABINET_BOUNDS.topY - this.clawY) * 0.28;
-    const tipRadial = 0.052 + Math.sin(this.fingerAngle) * 0.052;
-    const upperRadial = 0.064 + Math.sin(this.fingerAngle) * 0.032;
+    // Fully spread both finger segments over the chute. The old open cage
+    // remained narrower than rabbit/cat plush colliders and trapped prizes.
+    const releaseSpread = Math.max(0, Math.min(1, (this.fingerAngle - 0.36) / 0.5)) * 0.12;
+    const tipRadial = 0.052 + Math.sin(this.fingerAngle) * 0.052 + releaseSpread;
+    const upperRadial = 0.064 + Math.sin(this.fingerAngle) * 0.032 + releaseSpread;
     const tipY = this.clawY - 0.168 + Math.sin(this.fingerAngle) * 0.015;
     const upperY = this.clawY - 0.112;
 

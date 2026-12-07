@@ -17,6 +17,7 @@ import type { ClawTelemetry, ToyPhysicsBody } from '@poe/physics';
 import { ArcadeAudioEngine } from './audio.js';
 import { ArcadeCameraController } from './camera.js';
 import { detectGpuRenderer, resolveQualityProfile, type QualityProfile } from './quality.js';
+import { advanceGameTime } from './timing.js';
 
 export interface EngineMetrics {
   fps: number;
@@ -57,6 +58,7 @@ export class ClawGameEngine {
   private toyTemplateCache = new Map<string, Promise<THREE.Group>>();
   private activeToyMeshes = new Map<string, THREE.Object3D>();
   private showcaseGroup = new THREE.Group();
+  private venueGroup: THREE.Group | null = null;
   private roofCutawayNodes: THREE.Object3D[] = [];
   private envRenderTarget: THREE.WebGLRenderTarget | null = null;
   private onVisChangeHandler: (() => void) | null = null;
@@ -107,6 +109,8 @@ export class ClawGameEngine {
   private fpsFrames = 0;
   private currentFps = 60;
   private currentFrameMs = 16.6;
+  private autoResolutionScale = 1;
+  private slowFrameSamples = 0;
   private onFrameCallback: ((dt: number) => void) | null = null;
 
   constructor(container: HTMLElement, callbacks: EngineCallbacks = {}) {
@@ -114,8 +118,8 @@ export class ClawGameEngine {
     this.callbacks = callbacks;
 
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'default',
+      antialias: false,
+      powerPreference: 'high-performance',
       stencil: false,
     });
     const gl = this.renderer.getContext();
@@ -265,6 +269,10 @@ export class ClawGameEngine {
 
       gltfs.forEach((gltf, idx) => {
         const scene = gltf.scene;
+        if (idx === 0) {
+          this.venueGroup = scene;
+          scene.visible = this.quality.tier !== 'ultra_low';
+        }
         const isGlass = urls[idx].includes('glass-cabinet');
         scene.traverse((obj) => {
           if (obj.name.startsWith('roof_batch_')) {
@@ -516,6 +524,8 @@ export class ClawGameEngine {
 
   public setQuality(quality: GraphicsQuality): void {
     this.requestedQuality = quality;
+    this.autoResolutionScale = 1;
+    this.slowFrameSamples = 0;
     const gl = this.renderer.getContext();
     this.quality = resolveQualityProfile(quality, detectGpuRenderer(gl));
     this.applyQualityToRenderer();
@@ -524,7 +534,7 @@ export class ClawGameEngine {
 
   private applyQualityToRenderer(): void {
     const dpr = Math.min(window.devicePixelRatio || 1, this.quality.maxPixelRatio);
-    this.renderer.setPixelRatio(dpr * this.quality.renderScale);
+    this.renderer.setPixelRatio(dpr * this.quality.renderScale * this.autoResolutionScale);
     this.renderer.shadowMap.enabled = this.quality.enableShadows;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (this.keyLight) {
@@ -536,6 +546,7 @@ export class ClawGameEngine {
     if (this.showcaseGroup) {
       this.showcaseGroup.visible = this.quality.showShowcaseToys;
     }
+    if (this.venueGroup) this.venueGroup.visible = this.quality.tier !== 'ultra_low';
     if (this.scene) {
       this.scene.environment = this.quality.enableEnvMap ? (this.envRenderTarget?.texture ?? null) : null;
       this.scene.environmentIntensity = this.quality.envIntensity;
@@ -589,7 +600,7 @@ export class ClawGameEngine {
       this.lastNow = now;
 
       const c0 = performance.now();
-      this.onFrameCallback?.(dt);
+      if (this.onFrameCallback) advanceGameTime(rawDt, this.onFrameCallback);
       this.cameraCtrl.update(dt);
       this.renderer.render(this.scene, this.cameraCtrl.camera);
       this.lastCpuRenderMs = Number((performance.now() - c0).toFixed(2));
@@ -600,6 +611,19 @@ export class ClawGameEngine {
       if (this.fpsAccum >= 0.5) {
         this.currentFps = Math.round(this.fpsFrames / this.fpsAccum);
         this.currentFrameMs = Number(((this.fpsAccum / this.fpsFrames) * 1000).toFixed(1));
+        if (this.requestedQuality === 'auto' && !this.shouldIdleThrottleFn?.()) {
+          this.slowFrameSamples = this.currentFps < 28 ? this.slowFrameSamples + 1 : 0;
+          if (this.slowFrameSamples >= 3 && this.autoResolutionScale > 0.4) {
+            this.autoResolutionScale = Math.max(0.4, this.autoResolutionScale * 0.8);
+            // Disable expensive shadows/showcase objects before shrinking further.
+            if (this.quality.tier === 'high' || this.quality.tier === 'medium') {
+              this.quality = resolveQualityProfile('low', detectGpuRenderer(this.renderer.getContext()));
+            }
+            this.applyQualityToRenderer();
+            this.handleResize();
+            this.slowFrameSamples = 0;
+          }
+        }
         this.fpsAccum = 0;
         this.fpsFrames = 0;
       }
@@ -684,6 +708,7 @@ export class ClawGameEngine {
 
     const onVisChange = () => {
       if (!document.hidden) this.lastNow = performance.now();
+      this.audio.setPaused(this.paused || document.hidden);
     };
     this.onVisChangeHandler = onVisChange;
 
@@ -737,6 +762,7 @@ export class ClawGameEngine {
 
   public setPaused(p: boolean): void {
     this.paused = p;
+    this.audio.setPaused(p);
   }
 
   public dispose(): void {

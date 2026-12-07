@@ -13,3 +13,7 @@
 - SMTP/email delivery is not configured. Production self-service recovery returns an explicit 503 instead of claiming an email was sent. Development reset tokens expire after 30 minutes and reset revokes sessions.
 - Game code loads on demand: initial JS is approximately 343 KB instead of 5.36 MB. The deferred WebGL/embedded Rapier WASM chunk is still approximately 5 MB and emits a size warning.
 - Multi-instance matchmaking, Redis and MySQL are not implemented; use one Node server with SQLite.
+
+## Gameplay feedback follow-up
+
+Auto quality now reduces resolution under sustained low FPS and hides the decorative venue in Ultra Low. Claw/timer simulation advances independently of slow rendering, capped at one second of catch-up per rendered frame to bound stalls. Software rendering can still look choppy; physical GPU FPS remains unverified. Prize release and delayed audio loop regressions are covered by tests.

@@ -22,10 +22,14 @@ export class ArcadeAudioEngine {
   private buffers = new Map<SoundName, AudioBuffer>();
   private loading = new Map<SoundName, Promise<AudioBuffer | null>>();
   private loops = new Map<SoundName, { src: AudioBufferSourceNode; gain: GainNode }>();
+  private loopRequests = new Map<SoundName, object>();
+  private disposed = false;
+  private paused = false;
   private volumes = { master: 0.75, music: 0.45, sfx: 0.85 };
   private lastCollisionMs = 0;
 
   public unlock(): void {
+    if (this.disposed) return;
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
@@ -48,10 +52,15 @@ export class ArcadeAudioEngine {
     this.applyVolumes();
   }
 
+  public setPaused(paused: boolean): void {
+    this.paused = paused;
+    this.applyVolumes();
+  }
+
   private applyVolumes(): void {
     if (!this.ctx || !this.masterGain || !this.musicGain || !this.sfxGain) return;
     const t = this.ctx.currentTime;
-    this.masterGain.gain.setTargetAtTime(this.volumes.master, t, 0.02);
+    this.masterGain.gain.setTargetAtTime(this.paused ? 0 : this.volumes.master, t, 0.02);
     this.musicGain.gain.setTargetAtTime(this.volumes.music, t, 0.02);
     this.sfxGain.gain.setTargetAtTime(this.volumes.sfx, t, 0.02);
   }
@@ -83,7 +92,7 @@ export class ArcadeAudioEngine {
       this.lastCollisionMs = now;
     }
     const buffer = await this.loadBuffer(name);
-    if (!buffer || !this.ctx || !this.sfxGain) return;
+    if (!buffer || !this.ctx || !this.sfxGain || this.disposed) return;
 
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
@@ -92,9 +101,12 @@ export class ArcadeAudioEngine {
     src.connect(g);
     g.connect(this.sfxGain);
     src.start();
+    src.onended = () => { src.disconnect(); g.disconnect(); };
   }
 
   public async setLoopActive(name: SoundName, active: boolean, isMusic = false, targetGain = 0.5): Promise<void> {
+    const request = {};
+    this.loopRequests.set(name, request);
     if (active) {
       this.unlock();
       if (!this.ctx) return;
@@ -104,7 +116,7 @@ export class ArcadeAudioEngine {
         return;
       }
       const buffer = await this.loadBuffer(name);
-      if (!buffer || !this.ctx) return;
+      if (!buffer || !this.ctx || this.disposed || this.loopRequests.get(name) !== request) return;
       if (this.loops.has(name)) return;
       const src = this.ctx.createBufferSource();
       src.buffer = buffer;
@@ -129,6 +141,9 @@ export class ArcadeAudioEngine {
   }
 
   public dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.loopRequests.clear();
     for (const key of Array.from(this.loops.keys())) {
       this.setLoopActive(key, false);
     }

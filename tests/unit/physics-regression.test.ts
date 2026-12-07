@@ -3,6 +3,27 @@ import { COMPETITIVE_CONFIG, TOY_BY_ID, TOY_CATALOG } from '../../packages/share
 import { CABINET_BOUNDS, ClawPhysicsEngine } from '../../packages/physics/src/index.js';
 
 describe('v0.6.1 Physics Quality Gate — Mechanical Claw & Chute Sensor', () => {
+  it.each(['rabbit', 'cat'])('releases %s through the chute instead of wedging it in the open fingers', async (id) => {
+    const engine = new ClawPhysicsEngine(); await engine.init();
+    engine.setConfig({ gripForce: 1.35 }); engine.spawnToys([TOY_BY_ID[id]], 77);
+    const toy = engine.getToys()[0];
+    toy.body.setTranslation({ x: 0.05, y: 1.12, z: 0 }, true);
+    toy.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    for (let i = 0; i < 20; i++) engine.step(1 / 60);
+    const pos = toy.body.translation(); engine.insertCoin();
+    for (let i = 0; i < 25; i++) engine.step(1 / 60);
+    for (let i = 0; i < 300; i++) {
+      const tel = engine.getTelemetry(); const dx = pos.x - tel.carriageX; const dz = pos.z - tel.carriageZ;
+      if (Math.hypot(dx, dz) < 0.015) break;
+      engine.setInput(Math.sign(dx) * Math.min(1, Math.abs(dx) * 20), Math.sign(dz) * Math.min(1, Math.abs(dz) * 20));
+      engine.step(1 / 60);
+    }
+    engine.setInput(0, 0); engine.triggerGrab();
+    for (let i = 0; i < 1000; i++) { engine.step(1 / 60); if (engine.getTelemetry().state === 'IDLE') break; }
+    expect(toy.collected).toBe(true);
+    expect(toy.body.translation().y).toBeLessThan(0.76);
+    engine.dispose();
+  });
   it('replays seeded competitive attempts identically after different idle waits', async () => {
     const a = new ClawPhysicsEngine();
     const b = new ClawPhysicsEngine();

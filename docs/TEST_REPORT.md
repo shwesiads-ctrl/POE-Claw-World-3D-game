@@ -3,7 +3,7 @@
 ## Follow-up verification — 2026-12-07
 
 - Full workspace build: PASS. Initial Game JS is approximately 344 KB; deferred 3D/WASM chunk remains approximately 5 MB (size warning documented).
-- `npm test`: **10 files / 24 tests PASS**, including fresh server builds before tests. New regressions cover offline/online economy isolation, registration token revocation, active socket invalidation, suspended/deleted users, expiring reset tokens, guest collection/upgrade migration, 1v1 room authorization, attempt order, queue cancellation/disconnect, account save isolation, campaign targets, and deterministic seeded physics replay.
+- `npm test`: **11 files / 28 tests PASS**, including fresh server builds before tests. New regressions cover offline/online economy isolation, registration token revocation, active socket invalidation, suspended/deleted users, expiring reset tokens, guest collection/upgrade migration, 1v1 room authorization, attempt order, queue cancellation/disconnect, account save isolation, campaign targets, and deterministic seeded physics replay.
 - Single-player browser E2E: PASS (14 checks, no console errors).
 - Two-browser multiplayer E2E: PASS; expanded from startup smoke to all six attempts, authoritative match finish, and rematch startup.
 - Admin browser verification: PASS (all tabs, day/night, no console/HTTP errors).
@@ -38,3 +38,11 @@ The measurements below describe the original RC gate, before the follow-up fixes
 ## Vite development startup regression
 
 `tests/e2e/dev-startup.py` runs against a live Vite server and checks StrictMode startup, reload and coin insertion. Physics now shares one in-flight WASM initialization promise and makes disposal idempotent; an instance cancelled during initialization cannot allocate native resources afterward. Production-only browser tests did not exercise this development lifecycle.
+
+## Gameplay feedback fixes
+
+- Rabbit/cat regression tests verify that opening fingers releases the toy below the chute sensor instead of leaving it wedged at the claw. Weak-servo slip behavior remains covered.
+- Slow-render timing test verifies two frames/second still advances the physics countdown in real time. Auto graphics now lowers resolution under sustained load, disables antialiasing and simplifies the venue on Ultra Low.
+- Audio regression verifies that a delayed motor buffer cannot restart a stopped loop. Motor/cable/ambience levels are reduced, duplicate lift audio removed, round completion stops ambience, and pause/hidden tabs mute the mix.
+- `tests/e2e/gameplay-feedback.py` verifies live Vite timer progression, round completion and no remaining audio loops.
+- Full gameplay browser E2E: 14 checks PASS with no console errors. SwiftShader remains a CPU renderer, not a physical GPU benchmark.

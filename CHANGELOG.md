@@ -1,5 +1,12 @@
 # Changelog
 
+## Gameplay feedback fixes — 2026-12-07
+- Spread the physical claw fingers fully at the prize chute so captured rabbit/cat plushies fall instead of remaining wedged.
+- Advance simulation in small real-time slices on slow frames; added adaptive Auto resolution, high-performance GPU preference and a simplified Ultra Low venue.
+- Prevent stale asynchronous motor/cable loops from starting after stop, reduce background/mechanical gain, remove duplicate lift sounds, stop ambience after rounds and mute while paused/hidden.
+- Added release, timing, audio and live Vite regressions; 28 unit/integration tests across 11 files pass.
+
+
 ## Development startup fix — 2026-12-07
 - Fixed Rapier WASM `unreachable` during React StrictMode startup by sharing initialization, cancelling disposed instances and preventing double-free.
 - Added physics lifecycle and live Vite startup/reload regressions; 24 tests across 10 files pass.

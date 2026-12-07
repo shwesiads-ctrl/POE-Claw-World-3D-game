@@ -133,8 +133,8 @@ export const ArcadeViewport: React.FC = () => {
     if (phys.insertCoin()) {
       mpInputsRef.current = [];
       eng.audio.play('coin_insert');
-      eng.audio.play('machine_startup');
-      eng.audio.setLoopActive('arcade_ambience', true, true, 0.25);
+      eng.audio.play('machine_startup', 0.3);
+      eng.audio.setLoopActive('arcade_ambience', true, true, 0.05);
       setStatusBanner('Position the claw with WASD / Joystick and press GRAB!');
     }
   };
@@ -175,9 +175,9 @@ export const ArcadeViewport: React.FC = () => {
         setMachineState(next);
         if (next === 'GRIPPING') engine.audio.play('claw_close', 0.9);
         if (next === 'RELEASING') engine.audio.play('claw_open', 0.8);
-        if (next === 'LIFTING') engine.audio.play('cable_move', 0.5);
-        engine.audio.setLoopActive('motor_move', next === 'POSITIONING' || next === 'RETURNING', false, 0.16);
-        engine.audio.setLoopActive('cable_move', next === 'DESCENDING' || next === 'LIFTING', false, 0.16);
+        engine.audio.setLoopActive('motor_move', next === 'POSITIONING' || next === 'RETURNING', false, 0.045);
+        engine.audio.setLoopActive('cable_move', next === 'DESCENDING' || next === 'LIFTING', false, 0.045);
+        if (next === 'IDLE') engine.audio.setLoopActive('arcade_ambience', false);
       },
       onToyCollision: (intensity) => {
         engine.audio.play('toy_collision', intensity);
@@ -186,7 +186,7 @@ export const ArcadeViewport: React.FC = () => {
         engine.audio.play('prize_drop', 1.0);
       },
       onRoundComplete: (won, collected) => {
-        engine.audio.play(won ? 'victory' : 'fail', 0.95);
+        engine.audio.play(won ? 'victory' : 'fail', 0.5);
         recordAttemptResult(collected.map((c) => c.spec.id));
         const activeRoom = useGameStore.getState().mpRoom;
         if (activeRoom && isCompetitive) {
